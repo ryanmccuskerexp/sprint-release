@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sprint Tracker</title>
+  <style>
+    body {
+      font-family: Segoe UI, sans-serif;
+      padding: 1em;
+      margin: 0;
+    }
+    .widget {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 1em;
+      max-width: 500px;
+    }
+    select {
+      padding: 5px;
+      font-size: 1em;
+      margin-bottom: 1em;
+    }
+    .progress-container {
+      background: #eee;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 20px;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #0078d4;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <h3>📅 Sprint Tracker</h3>
+    <label for="sprint-select">Select Sprint:</label>
+    <select id="sprint-select"></select>
+
+    <div id="sprint-details"></div>
+    <div class="progress-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+  </div>
+
+  <script>
+    const sprints = [];
+    const startDate = new Date("2025-08-01");
+
+    for (let i = 0; i < 10; i++) {
+      const sprintNum = 110 + i;
+      const sprintStart = new Date(startDate.getTime() + i * 21 * 24 * 60 * 60 * 1000);
+      const sprintEnd = new Date(sprintStart.getTime() + 20 * 24 * 60 * 60 * 1000);
+      const releaseWeekStart = new Date(sprintEnd.getTime() - 6 * 24 * 60 * 60 * 1000);
+      const aemRelease = new Date(releaseWeekStart.getTime() + 2 * 24 * 60 * 60 * 1000); // Wednesday
+      const wpRelease = new Date(releaseWeekStart.getTime() + 1 * 24 * 60 * 60 * 1000); // Tuesday
+
+      sprints.push({
+        name: `Sprint ${sprintNum}`,
+        start: sprintStart,
+        end: sprintEnd,
+        aemRelease,
+        wpRelease
+      });
+    }
+
+    const select = document.getElementById("sprint-select");
+    const details = document.getElementById("sprint-details");
+    const progressBar = document.getElementById("progress-bar");
+
+    sprints.forEach(s => {
+      const option = document.createElement("option");
+      option.value = s.name;
+      option.textContent = s.name;
+      select.appendChild(option);
+    });
+
+    select.addEventListener("change", () => {
+      const sprint = sprints.find(s => s.name === select.value);
+      if (!sprint) return;
+
+      const today = new Date();
+      const total = sprint.end - sprint.start;
+      const elapsed = today - sprint.start;
+      const percent = Math.min(100, Math.max(0, (elapsed / total) * 100));
+
+      progressBar.style.width = percent + "%";
+
+      const formatDate = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      details.innerHTML = `
+        <p><strong>${sprint.name}</strong></p>
+        <p>${formatDate(sprint.start)} → ${formatDate(sprint.end)}</p>
+        <p><strong>AEM Release:</strong> ${formatDate(sprint.aemRelease)}</p>
+        <p><strong>WordPress Release:</strong> ${formatDate(sprint.wpRelease)}</p>
+        <p><strong>Progress:</strong> ${percent.toFixed(1)}%</p>
+      `;
+    });
+
+    // Auto-select current sprint
+    const today = new Date();
+    const currentSprint = sprints.find(s => s.start <= today && today <= s.end);
+    if (currentSprint) {
+      select.value = currentSprint.name;
+      select.dispatchEvent(new Event("change"));
+    }
+  </script>
+</body>
+</html>
