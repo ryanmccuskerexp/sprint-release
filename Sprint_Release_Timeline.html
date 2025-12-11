@@ -101,21 +101,24 @@
 <body>
   <div class="timeline">
     <div class="quarters">
-      <div class="quarter">Q1</div>
-      <div class="quarter">Q2</div>
-      <div class="quarter">Q3</div>
-      <div class="quarter">Q4</div>
+      <div class="quarter">Q4 '25</div>
+      <div class="quarter">Q1 '26</div>
+      <div class="quarter">Q2 '26</div>
+      <div class="quarter">Q3 '26</div>
     </div>
     <div class="months">
+      <div class="month">Oct</div>
+      <div class="month">Nov</div>
+      <div class="month">Dec</div>
+      <div class="month">Jan</div>
+      <div class="month">Feb</div>
+      <div class="month">Mar</div>
       <div class="month">Apr</div>
       <div class="month">May</div>
       <div class="month">Jun</div>
       <div class="month">Jul</div>
       <div class="month">Aug</div>
       <div class="month">Sep</div>
-      <div class="month">Oct</div>
-      <div class="month">Nov</div>
-      <div class="month">Dec</div>
     </div>
     <div class="sprints"></div>
     <div class="progress-line"></div>
@@ -132,22 +135,24 @@
     const sprints = [];
     const MS_DAY = 24 * 60 * 60 * 1000;
 
-    // Sprint 110 start: Friday, August 1, 2025 (use local constructor)
-    const firstSprintStart = new Date(2025, 7, 1);
+    // Sprint 110 start anchored so Sprint 117 ends Jan 16, 2026
+    const firstSprintStart = new Date(2025, 7, 2);
 
-    // timeline begins: Wednesday, April 1, 2025
-    const timelineStart = new Date(2025, 3, 1);
+    // timeline begins: Wednesday, October 1, 2025
+    const timelineStart = new Date(2025, 9, 1);
 
-    // dynamic end based on last sprint
-    const timelineEnd = new Date(
-      firstSprintStart.getTime() + 9 * 21 * MS_DAY + 20 * MS_DAY
-    );
+    // timeline ends: Wednesday, September 30, 2026
+    const timelineEnd = new Date(2026, 8, 30);
     const totalDuration = timelineEnd - timelineStart;
+    const MS_SPRINT = 21 * MS_DAY;
 
-    // Generate sprint data: include sprints before 110, then 110–119
-    for (let i = -Math.floor((firstSprintStart - timelineStart) / (21 * MS_DAY)); i < 10; i++) {
+    const startOffset = Math.floor((timelineStart - firstSprintStart) / MS_SPRINT) - 2;
+    const endOffset = Math.ceil((timelineEnd - firstSprintStart) / MS_SPRINT) + 2;
+
+    // Generate sprint data across the requested timeline window
+    for (let i = startOffset; i <= endOffset; i++) {
       const sprintNum   = 110 + i;
-      const sprintStart = new Date(firstSprintStart.getTime() + i * 21 * MS_DAY);
+      const sprintStart = new Date(firstSprintStart.getTime() + i * MS_SPRINT);
       const sprintEnd   = new Date(sprintStart.getTime() + 20 * MS_DAY); // Thursday end
       const aemRelease  = new Date(sprintEnd.getTime() - MS_DAY);        // Wednesday
       const wpRelease   = new Date(sprintEnd.getTime() - 2 * MS_DAY);    // Tuesday
